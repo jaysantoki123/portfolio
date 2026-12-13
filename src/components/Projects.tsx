@@ -5,12 +5,15 @@ import { projects, personalInfo } from "../data";
 
 const accents = [
   { bg: "bg-lime", mono: "EOF", kind: "mobile app", metric: "15+ APIs", role: "Backend & realtime" },
+  { bg: "bg-lav", mono: "API", kind: "backend api", metric: "JWT + JPA", role: "Spring Boot & Auth" },
   { bg: "bg-sky", mono: "ATI", kind: "website", metric: "live site", role: "Full-stack & CMS" },
   { bg: "bg-blush", mono: "PG", kind: "web app", metric: "RBAC", role: "Security & APIs" },
 ];
 
 const linkFor = (index: number) =>
-  index === 1 ? "https://akshartechindustries.com" : undefined;
+  projects[index]?.subtitle === "akshartechindustries.com"
+    ? "https://akshartechindustries.com"
+    : undefined;
 
 const ProjectVisual = ({
   index,
@@ -40,7 +43,7 @@ const ProjectVisual = ({
           {kind}
         </span>
         <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-ink/50">
-          0{index + 1}/03
+          0{index + 1}/{String(projects.length).padStart(2, "0")}
         </span>
       </div>
 
@@ -83,7 +86,7 @@ export const Projects = () => {
           </div>
           <div className="flex items-center gap-3">
             <span className="glass grid h-14 w-14 place-items-center rounded-full font-display text-lg font-bold">
-              03
+              {String(projects.length).padStart(2, "0")}
             </span>
             <p className="max-w-[190px] text-sm leading-snug text-ink/55">
               From a live company website to a realtime booking app.

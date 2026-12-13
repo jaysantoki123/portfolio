@@ -45,6 +45,16 @@ export const projects = [
     technologies: ["Flutter", "Node.js", "Express.js", "MySQL", "JWT", "Socket.IO", "Firebase Cloud Messaging"]
   },
   {
+    title: "E-Commerce REST API",
+    subtitle: "Spring Boot Backend Service",
+    period: "Dec 2026",
+    description: [
+      "Built RESTful CRUD APIs with Spring Boot, Spring Data JPA, and MySQL covering products, categories, carts, and orders.",
+      "Secured API endpoints with Spring Security and JWT authentication."
+    ],
+    technologies: ["Java", "Spring Boot", "Spring Security", "Spring Data JPA", "MySQL", "JWT", "REST APIs"]
+  },
+  {
     title: "AksharTech Industries Website",
     subtitle: "akshartechindustries.com",
     period: "Apr 2025 - Jul 2025",

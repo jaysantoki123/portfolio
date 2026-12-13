@@ -84,7 +84,7 @@ export const BentoGrid = () => {
 
               <div className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:grid-cols-4">
                 {[
-                  { k: "03", v: "PROJECTS BUILT" },
+                  { k: "04", v: "PROJECTS BUILT" },
                   { k: "01", v: "LIVE WEBSITE" },
                   { k: "1st", v: "TECHFUSION '25" },
                   { k: "06", v: "MONTHS REACT INTERNSHIP" },
