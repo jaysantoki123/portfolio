@@ -12,6 +12,7 @@ import { Projects } from "./components/Projects";
 import { Extras } from "./components/Extras";
 import { Contact } from "./components/Contact";
 import { Dock } from "./components/Dock";
+import { BackToTop } from "./components/BackToTop";
 
 function App() {
   const [loading, setLoading] = useState(true);
@@ -46,6 +47,7 @@ function App() {
           <Contact />
         </main>
         <Dock />
+        <BackToTop />
       </motion.div>
     </>
   );
