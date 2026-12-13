@@ -365,6 +365,13 @@ body {
   height: 100vh !important;
 }
 
+html.water-cursor-active,
+html.water-cursor-active *,
+html.water-cursor-active *::before,
+html.water-cursor-active *::after {
+  cursor: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
