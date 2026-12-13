@@ -64,42 +64,6 @@ void main() {
 }
 `;
 
-const PORTRAIT_FRAGMENT_SHADER = `
-#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-
-uniform sampler2D uHeight;
-uniform sampler2D uPortrait;
-uniform vec2 uTexel;
-uniform vec4 uPortraitRect;
-uniform vec2 uCoverScale;
-uniform vec2 uCoverOffset;
-varying vec2 vUv;
-
-void main() {
-  vec2 screenUv = uPortraitRect.xy + vUv * uPortraitRect.zw;
-  float hL = texture2D(uHeight, screenUv - vec2(uTexel.x, 0.0)).r;
-  float hR = texture2D(uHeight, screenUv + vec2(uTexel.x, 0.0)).r;
-  float hU = texture2D(uHeight, screenUv - vec2(0.0, uTexel.y)).r;
-  float hD = texture2D(uHeight, screenUv + vec2(0.0, uTexel.y)).r;
-
-  vec2 slope = vec2(hR - hL, hD - hU);
-  float slopeMag = length(slope);
-  float mask = smoothstep(0.001, 0.014, slopeMag);
-  vec2 disp = slope * (0.042 * mask);
-
-  vec2 baseUv = uCoverOffset + vUv * uCoverScale;
-  float r = texture2D(uPortrait, clamp(baseUv + disp * 1.12, 0.0, 1.0)).r;
-  float g = texture2D(uPortrait, clamp(baseUv + disp, 0.0, 1.0)).g;
-  float b = texture2D(uPortrait, clamp(baseUv + disp * 0.88, 0.0, 1.0)).b;
-
-  gl_FragColor = vec4(r, g, b, 1.0);
-}
-`;
-
 const DAMPING = 0.985;
 const CALM_THRESHOLD = 0.002;
 const CALM_FRAME_LIMIT = 30;
@@ -115,21 +79,6 @@ interface GlResources {
   buffer: WebGLBuffer;
   texture: WebGLTexture;
   uTexelLoc: WebGLUniformLocation | null;
-}
-
-interface PortraitRefractResources {
-  canvas: HTMLCanvasElement;
-  gl: WebGLRenderingContext;
-  program: WebGLProgram;
-  buffer: WebGLBuffer;
-  heightTex: WebGLTexture;
-  portraitTex: WebGLTexture;
-  uTexelLoc: WebGLUniformLocation | null;
-  uPortraitRectLoc: WebGLUniformLocation | null;
-  uCoverScaleLoc: WebGLUniformLocation | null;
-  uCoverOffsetLoc: WebGLUniformLocation | null;
-  visible: boolean;
-  onScreen: boolean;
 }
 
 function compileShader(
@@ -227,119 +176,6 @@ function initWebGLResources(canvas: HTMLCanvasElement): GlResources | null {
   return { gl, program, buffer, texture, uTexelLoc };
 }
 
-function initPortraitRefract(
-  container: HTMLElement,
-  img: HTMLImageElement
-): PortraitRefractResources | null {
-  const canvas = document.createElement("canvas");
-  canvas.setAttribute("aria-hidden", "true");
-  canvas.style.cssText =
-    "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:2;";
-
-  const opts: WebGLContextAttributes = {
-    alpha: false,
-    antialias: false,
-    powerPreference: "low-power",
-    depth: false,
-    stencil: false,
-    preserveDrawingBuffer: false,
-  };
-  const gl =
-    (canvas.getContext("webgl", opts) as WebGLRenderingContext | null) ||
-    (canvas.getContext("experimental-webgl", opts) as WebGLRenderingContext | null);
-  if (!gl) return null;
-
-  const vert = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
-  const frag = compileShader(gl, gl.FRAGMENT_SHADER, PORTRAIT_FRAGMENT_SHADER);
-  if (!vert || !frag) {
-    if (vert) gl.deleteShader(vert);
-    if (frag) gl.deleteShader(frag);
-    return null;
-  }
-
-  const program = gl.createProgram();
-  if (!program) {
-    gl.deleteShader(vert);
-    gl.deleteShader(frag);
-    return null;
-  }
-  gl.attachShader(program, vert);
-  gl.attachShader(program, frag);
-  gl.linkProgram(program);
-  gl.deleteShader(vert);
-  gl.deleteShader(frag);
-
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.deleteProgram(program);
-    return null;
-  }
-
-  const buffer = gl.createBuffer();
-  const heightTex = gl.createTexture();
-  const portraitTex = gl.createTexture();
-  if (!buffer || !heightTex || !portraitTex) {
-    if (buffer) gl.deleteBuffer(buffer);
-    if (heightTex) gl.deleteTexture(heightTex);
-    if (portraitTex) gl.deleteTexture(portraitTex);
-    gl.deleteProgram(program);
-    return null;
-  }
-
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-    gl.STATIC_DRAW
-  );
-
-  const aPosLoc = gl.getAttribLocation(program, "aPos");
-  gl.useProgram(program);
-  gl.enableVertexAttribArray(aPosLoc);
-  gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
-
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, heightTex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D, portraitTex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-
-  gl.uniform1i(gl.getUniformLocation(program, "uHeight"), 0);
-  gl.uniform1i(gl.getUniformLocation(program, "uPortrait"), 1);
-
-  const uTexelLoc = gl.getUniformLocation(program, "uTexel");
-  const uPortraitRectLoc = gl.getUniformLocation(program, "uPortraitRect");
-  const uCoverScaleLoc = gl.getUniformLocation(program, "uCoverScale");
-  const uCoverOffsetLoc = gl.getUniformLocation(program, "uCoverOffset");
-
-  container.appendChild(canvas);
-
-  return {
-    canvas,
-    gl,
-    program,
-    buffer,
-    heightTex,
-    portraitTex,
-    uTexelLoc,
-    uPortraitRectLoc,
-    uCoverScaleLoc,
-    uCoverOffsetLoc,
-    visible: false,
-    onScreen: true,
-  };
-}
-
 export const WaterCursor = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -381,72 +217,6 @@ export const WaterCursor = () => {
     if (!resources) {
       setWebglReady(false);
       return;
-    }
-
-    const portraitContainer = document.querySelector<HTMLElement>(
-      '[data-water-refract="portrait"]'
-    );
-    const portraitImg = portraitContainer?.querySelector("img") ?? null;
-    let portraitRes: PortraitRefractResources | null = null;
-
-    const syncPortraitMetrics = () => {
-      if (!portraitRes || !portraitContainer || !portraitImg) return;
-      const rect = portraitContainer.getBoundingClientRect();
-      const onScreen =
-        rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < vh;
-      portraitRes.onScreen = onScreen;
-      if (!onScreen) return;
-
-      const cw = Math.max(1, Math.floor(rect.width * renderScale));
-      const ch = Math.max(1, Math.floor(rect.height * renderScale));
-      if (portraitRes.canvas.width !== cw || portraitRes.canvas.height !== ch) {
-        portraitRes.canvas.width = cw;
-        portraitRes.canvas.height = ch;
-        portraitRes.gl.viewport(0, 0, cw, ch);
-      }
-
-      const boxAspect = rect.width / rect.height;
-      const imgAspect =
-        portraitImg.naturalWidth > 0 && portraitImg.naturalHeight > 0
-          ? portraitImg.naturalWidth / portraitImg.naturalHeight
-          : boxAspect;
-
-      let scaleX = 1;
-      let scaleY = 1;
-      let offsetX = 0;
-      if (imgAspect > boxAspect) {
-        scaleX = boxAspect / imgAspect;
-        offsetX = (1 - scaleX) * 0.5;
-      } else {
-        scaleY = imgAspect / boxAspect;
-      }
-
-      const { gl, uTexelLoc, uPortraitRectLoc, uCoverScaleLoc, uCoverOffsetLoc } = portraitRes;
-      gl.uniform2f(uTexelLoc, 1 / cols, 1 / rows);
-      gl.uniform4f(
-        uPortraitRectLoc,
-        rect.left / vw,
-        rect.top / vh,
-        rect.width / vw,
-        rect.height / vh
-      );
-      gl.uniform2f(uCoverScaleLoc, scaleX, scaleY);
-      gl.uniform2f(uCoverOffsetLoc, offsetX, 0);
-    };
-
-    const attachPortrait = () => {
-      if (!portraitContainer || !portraitImg || portraitRes) return;
-      if (!portraitImg.complete || portraitImg.naturalWidth === 0) return;
-      portraitRes = initPortraitRefract(portraitContainer, portraitImg);
-      syncPortraitMetrics();
-    };
-
-    if (portraitImg) {
-      if (portraitImg.complete && portraitImg.naturalWidth > 0) {
-        attachPortrait();
-      } else {
-        portraitImg.addEventListener("load", attachPortrait, { once: true });
-      }
     }
 
     let contextLost = false;
@@ -496,7 +266,6 @@ export const WaterCursor = () => {
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         gl.clear(gl.COLOR_BUFFER_BIT);
       }
-      syncPortraitMetrics();
     };
 
     resize();
@@ -505,10 +274,6 @@ export const WaterCursor = () => {
       if (resources && !contextLost) {
         resources.gl.clearColor(0, 0, 0, 0);
         resources.gl.clear(resources.gl.COLOR_BUFFER_BIT);
-      }
-      if (portraitRes && portraitRes.visible) {
-        portraitRes.visible = false;
-        portraitRes.canvas.style.opacity = "0";
       }
     };
 
@@ -615,31 +380,6 @@ export const WaterCursor = () => {
       );
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-      if (portraitRes && portraitRes.onScreen) {
-        if (!portraitRes.visible) {
-          portraitRes.visible = true;
-          portraitRes.canvas.style.opacity = "1";
-        }
-        const pgl = portraitRes.gl;
-        pgl.activeTexture(pgl.TEXTURE0);
-        pgl.bindTexture(pgl.TEXTURE_2D, portraitRes.heightTex);
-        pgl.texImage2D(
-          pgl.TEXTURE_2D,
-          0,
-          pgl.LUMINANCE,
-          cols,
-          rows,
-          0,
-          pgl.LUMINANCE,
-          pgl.UNSIGNED_BYTE,
-          texData
-        );
-        pgl.drawArrays(pgl.TRIANGLE_STRIP, 0, 4);
-      } else if (portraitRes && portraitRes.visible) {
-        portraitRes.visible = false;
-        portraitRes.canvas.style.opacity = "0";
-      }
 
       waterRafId = window.requestAnimationFrame(stepWater);
     };
@@ -881,7 +621,6 @@ export const WaterCursor = () => {
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("pointerup", onPointerUp, { passive: true });
     window.addEventListener("resize", resize, { passive: true });
-    window.addEventListener("scroll", syncPortraitMetrics, { passive: true });
     document.addEventListener("mouseleave", onMouseLeave, { passive: true });
     document.addEventListener("mouseenter", onMouseEnter, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange, { passive: true });
@@ -898,8 +637,6 @@ export const WaterCursor = () => {
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", syncPortraitMetrics);
-      portraitImg?.removeEventListener("load", attachPortrait);
       document.removeEventListener("mouseleave", onMouseLeave);
       document.removeEventListener("mouseenter", onMouseEnter);
       document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -914,16 +651,6 @@ export const WaterCursor = () => {
         gl.deleteBuffer(buffer);
         gl.deleteProgram(program);
         resources = null;
-      }
-
-      if (portraitRes) {
-        const { gl, program, buffer, heightTex, portraitTex, canvas: pCanvas } = portraitRes;
-        gl.deleteTexture(heightTex);
-        gl.deleteTexture(portraitTex);
-        gl.deleteBuffer(buffer);
-        gl.deleteProgram(program);
-        pCanvas.remove();
-        portraitRes = null;
       }
     };
   }, []);

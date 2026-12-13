@@ -300,8 +300,7 @@ export const Hero = () => {
             <div ref={portraitParallaxRef} className="relative z-10 will-change-transform">
               <div className="-rotate-[2deg] rounded-[28px] border-[3px] border-ink bg-lav shadow-[10px_10px_0_var(--color-ink)]">
                 <div
-                  data-water-refract="portrait"
-                  className={`hero-portrait-wipe relative aspect-[4/5] overflow-hidden rounded-[25px] ${
+                  className={`hero-portrait-wipe aspect-[4/5] overflow-hidden rounded-[25px] ${
                     ready ? "is-ready" : ""
                   }`}
                 >
