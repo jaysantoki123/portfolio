@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs & caches
+logs/
+*.log
+npm-debug.log*
+.vite/
+*.tsbuildinfo
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Raw local asset dumps
+WhatsApp Unknown*
+*.zip

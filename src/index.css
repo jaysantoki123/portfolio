@@ -1,0 +1,387 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Space Grotesk", sans-serif;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-paper: #f2efe8;
+  --color-paper-deep: #e8e3d7;
+  --color-ink: #0b0b0f;
+  --color-ink-soft: #3b3b42;
+  --color-lime: #d8ff3e;
+  --color-sky: #b9d4ff;
+  --color-blush: #ffc2dd;
+  --color-lav: #cbb9ff;
+  --color-tangerine: #ff6b35;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-paper-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink);
+  border-radius: 99px;
+  border: 2px solid var(--color-paper-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* ---------------- iOS GLASS ---------------- */
+.glass {
+  position: relative;
+  background: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.5) 48%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(11, 11, 15, 0.06),
+    0 22px 50px -26px rgba(11, 11, 15, 0.35),
+    0 3px 10px -4px rgba(11, 11, 15, 0.08);
+}
+
+.glass-tint {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.7),
+    rgba(255, 255, 255, 0.34) 60%,
+    rgba(255, 255, 255, 0.55)
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 18px 40px -28px rgba(11, 11, 15, 0.4);
+}
+
+.glass-dark {
+  background: linear-gradient(145deg, rgba(20, 20, 26, 0.92), rgba(11, 11, 15, 0.82));
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 30px 60px -30px rgba(11, 11, 15, 0.55);
+}
+
+.sheen {
+  position: relative;
+  overflow: hidden;
+}
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(255, 255, 255, 0) 72%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  opacity: 0.7;
+}
+
+/* ---------------- BRUTALIST FURNITURE ---------------- */
+.brut {
+  border: 2px solid var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-ink);
+}
+.brut-sm {
+  border: 2px solid var(--color-ink);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+.brut-lime {
+  border: 2px solid var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-lime);
+}
+.brut-glass {
+  border: 2px solid var(--color-ink);
+  box-shadow:
+    6px 6px 0 var(--color-ink),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-hover {
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-hover:hover {
+  transform: translate(-3px, -4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    9px 9px 0 var(--color-ink);
+}
+
+.press {
+  transition:
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.18s ease;
+}
+.press:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--color-ink);
+}
+.press:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--color-ink);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(11, 11, 15, 0.14);
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.hairline {
+  border-top: 1px dashed rgba(11, 11, 15, 0.18);
+}
+
+.outline-type {
+  color: transparent;
+  -webkit-text-stroke: 1.6px var(--color-ink);
+  text-stroke: 1.6px var(--color-ink);
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgba(11, 11, 15, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ---------------- MOTION ---------------- */
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 30s linear infinite;
+}
+.marquee-track.reverse {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(3%, 4%, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-3%, -2%, 0) scale(0.97);
+  }
+}
+.blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(70px);
+  will-change: transform;
+  animation: float-slow 24s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin-slow 20s linear infinite;
+}
+
+@keyframes hero-portrait-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.hero-portrait-wipe {
+  clip-path: inset(100% 0 0 0);
+}
+.hero-portrait-wipe.is-ready {
+  animation: hero-portrait-wipe 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes hero-phone-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.hero-phone-enter {
+  opacity: 0;
+  transform: translate3d(0, 40px, 0);
+}
+.hero-phone-enter.is-ready {
+  animation: hero-phone-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) 300ms forwards;
+}
+
+@keyframes hero-sticker-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-18deg);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.08) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+.hero-sticker-pop {
+  opacity: 0;
+  transform: scale(0.45);
+}
+.hero-sticker-pop.is-ready {
+  animation: hero-sticker-pop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) 600ms forwards;
+}
+
+.hero-browser-pos {
+  bottom: -90px;
+  right: -6px;
+}
+.hero-browser-frame {
+  width: 220px;
+}
+.hero-browser-url {
+  font-size: 8.5px;
+}
+@media (min-width: 640px) {
+  .hero-browser-pos {
+    bottom: -108px;
+    right: -64px;
+  }
+  .hero-browser-frame {
+    width: 272px;
+  }
+  .hero-browser-url {
+    font-size: 10.5px;
+  }
+}
+@media (min-width: 1025px) {
+  .hero-browser-pos {
+    bottom: -150px;
+    right: -68px;
+  }
+  .hero-browser-frame {
+    width: 340px;
+  }
+  .hero-browser-url {
+    font-size: 11px;
+  }
+}
+@media (min-width: 1280px) {
+  .hero-browser-pos {
+    bottom: -156px;
+    right: -108px;
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(11, 11, 15, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(11, 11, 15, 0);
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 2.2s ease-out infinite;
+}
+
+/* ---------------- PRELOADER ---------------- */
+.preloader-lock {
+  overflow: hidden !important;
+  height: 100vh !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track,
+  .blob,
+  .spin-slow,
+  .pulse-dot,
+  .hero-portrait-wipe,
+  .hero-portrait-wipe.is-ready,
+  .hero-phone-enter,
+  .hero-phone-enter.is-ready,
+  .hero-sticker-pop,
+  .hero-sticker-pop.is-ready {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: inset(0 0 0 0) !important;
+  }
+}
