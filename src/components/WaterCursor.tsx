@@ -225,6 +225,77 @@ export const WaterCursor = () => {
     let cursorRafId = 0;
     let calmFrames = 0;
     let simWarned = false;
+    let audioCtx: AudioContext | null = null;
+    let noiseBuffer: AudioBuffer | null = null;
+
+    const playWaterDrop = (clientX: number) => {
+      try {
+        const AudioCtor =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtor) return;
+
+        if (!audioCtx) {
+          audioCtx = new AudioCtor();
+          const sampleCount = Math.floor(audioCtx.sampleRate * 0.025);
+          noiseBuffer = audioCtx.createBuffer(1, sampleCount, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < sampleCount; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+          }
+        }
+
+        if (audioCtx.state === "suspended") {
+          void audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const jitter = 0.92 + Math.random() * 0.16;
+
+        // Stereo placement based on click X position
+        let destination: AudioNode = audioCtx.destination;
+        if (typeof audioCtx.createStereoPanner === "function") {
+          const panner = audioCtx.createStereoPanner();
+          panner.pan.setValueAtTime(Math.max(-0.45, Math.min(0.45, (clientX / vw) * 2 - 1)), now);
+          panner.connect(audioCtx.destination);
+          destination = panner;
+        }
+
+        // 1. Upward Minnaert bubble resonance ("plop")
+        const osc = audioCtx.createOscillator();
+        const oscGain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(380 * jitter, now);
+        osc.frequency.exponentialRampToValueAtTime(1020 * jitter, now + 0.065);
+        oscGain.gain.setValueAtTime(0.0001, now);
+        oscGain.gain.linearRampToValueAtTime(0.16, now + 0.004);
+        oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+        osc.connect(oscGain);
+        oscGain.connect(destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+
+        // 2. Subtle surface micro-splash transient
+        if (noiseBuffer) {
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(2800 * jitter, now);
+          filter.Q.setValueAtTime(3.2, now);
+          const noiseGain = audioCtx.createGain();
+          noiseGain.gain.setValueAtTime(0.035, now);
+          noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+          noise.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(destination);
+          noise.start(now);
+          noise.stop(now + 0.025);
+        }
+      } catch {
+        // Ignore audio errors if blocked by browser policy
+      }
+    };
 
     const resize = () => {
       vw = Math.max(1, window.innerWidth);
@@ -532,6 +603,7 @@ export const WaterCursor = () => {
       startCursorLoop();
       addImpulse(e.clientX, e.clientY, 6, 1);
       startWaterLoop();
+      playWaterDrop(e.clientX);
     };
 
     const onPointerUp = () => {
@@ -651,6 +723,12 @@ export const WaterCursor = () => {
         gl.deleteBuffer(buffer);
         gl.deleteProgram(program);
         resources = null;
+      }
+
+      if (audioCtx) {
+        void audioCtx.close().catch(() => {});
+        audioCtx = null;
+        noiseBuffer = null;
       }
     };
   }, []);
